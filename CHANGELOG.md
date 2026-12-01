@@ -6,6 +6,25 @@ Pre-releases (`-beta.N`, `-rc.N`) are for trying a version before it is declared
 
 ## [Unreleased]
 
+### Added
+- The isometric flow: `/flow` on the live rack server draws the session as a 3D diagram
+  (`web/flow.html`, Isoflow from esm.sh): one band per architecture layer (UI, API, services,
+  domain, data, infra, tests, docs, config, other), decided per file by its folders and suffix
+  (`hooks/flow.ts`, `layerOf`), the files each agent read or edited as cubes, and every agent as a
+  cube on the layer it touched last, wired to that file (solid while it runs, dotted once done) and
+  to the orchestrator. Pushed with the rack state every second, so it redraws live; a legend lists
+  files, agents and cost per band; past 10 files per layer or 12 agents per band a `+N` cube stands
+  for the rest. The rack page links to it. Isoflow's own `window.alert` on an invalid model is
+  turned into a note on the page so a bad push never blocks the browser.
+
+### Security
+- Both live pages are served under a Content-Security-Policy. The flow page runs third-party code
+  (Isoflow, React) in the origin that reads the state, so its policy lets scripts load only from
+  the server and esm.sh, connect only to the server, and paint images only from the server or
+  `data:`/`blob:` URLs: a compromised CDN could not send the agents' tasks anywhere. Its script
+  moved to `web/flow.js` and its import map carries a per-request nonce; the rack page keeps its
+  own inline code and nothing from outside.
+
 ## [0.4.0-beta.12] - 2026-11-16
 
 ### Security

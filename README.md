@@ -63,7 +63,7 @@ To run it from a checkout instead: `claude --plugin-dir /path/to/workflow-visual
 | --- | --- |
 | `/wv` | Opens the rack pane, focused (arrows, `Enter`, `?` work). Where the client draws no panes (a chat), prints the rack as text instead. |
 | `/wv rack` | Prints the rack as text: the orchestrator and every agent, in a code block. |
-| `/wv web [stop]` | The live rack in the browser: a local server on `127.0.0.1` the page follows second by second (needs `node`). `stop` closes it. |
+| `/wv web [stop]` | The live rack in the browser: a local server on `127.0.0.1` the page follows second by second (needs `node`). `stop` closes it. The same server serves `/flow`, the session as an isometric 3D diagram: one band per architecture layer (UI, API, services, domain, data, infra, tests, docs, config), the files each agent touched as cubes, and every agent standing on the layer it worked on last, wired to the orchestrator (Isoflow, loaded from esm.sh, so the first load needs internet). |
 | `/wv loop <tickets>` | Runs the bundled `loop-mode` orchestration over those tickets with the plugin's language and decision mode. |
 | `/wv <request in plain words>` | Launches the `wv-ask` workflow: repo artifacts + Jira + git researched in parallel, then a synthesized answer, all visible in the rack (e.g. `/wv tickets of ADR-050 in backlog`). |
 | `/wv report [today\|7d\|30d\|all] [save]` | Productivity report in markdown; `save` writes it under `.workflow-visualizer/reports/`. |

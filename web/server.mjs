@@ -7,6 +7,7 @@
 // Against DNS rebinding and other local processes: every request must name this server in its
 // Host (and Origin, when sent), and the state is read only with the token, handed to the browser
 // once in the URL the plugin opens (`/?t=<token>`) and kept as an HttpOnly SameSite=Strict cookie.
+// `/flow` is the same state drawn as an isometric diagram (flow.html, Isoflow from esm.sh).
 import http from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { randomBytes } from 'node:crypto'
@@ -59,6 +60,11 @@ const readBody = req =>
     req.on('error', reject)
   })
 
+// The rack page is self-contained: inline script and styles of its own, nothing from outside.
+const RACK_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+const flowCsp = nonce =>
+  `default-src 'none'; script-src 'self' https://esm.sh 'nonce-${nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://127.0.0.1')
   try {
@@ -70,9 +76,27 @@ const server = http.createServer(async (req, res) => {
       return
     }
     const canRead = cookieToken(req) === token || url.searchParams.get('t') === token
-    if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' })
-      res.end(await readFile(join(dir, 'index.html')))
+    const page = url.pathname === '/' || url.pathname === '/index.html' ? 'index.html' : url.pathname === '/flow' || url.pathname === '/flow.html' ? 'flow.html' : null
+    if (req.method === 'GET' && page === 'index.html') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': RACK_CSP })
+      res.end(await readFile(join(dir, page)))
+
+      return
+    }
+    if (req.method === 'GET' && page === 'flow.html') {
+      // Third-party code (Isoflow, React) runs in this origin: the policy lets it load only from
+      // esm.sh, talk only to this server, and paint images only from here, so a compromised CDN
+      // could not send the state anywhere. The import map is inline, allowed by a per-request nonce.
+      const nonce = randomBytes(12).toString('base64')
+      const html = (await readFile(join(dir, page), 'utf8')).replaceAll('__NONCE__', nonce)
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': flowCsp(nonce) })
+      res.end(html)
+
+      return
+    }
+    if (req.method === 'GET' && url.pathname === '/flow.js') {
+      res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' })
+      res.end(await readFile(join(dir, 'flow.js')))
 
       return
     }

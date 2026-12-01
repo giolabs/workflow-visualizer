@@ -43,7 +43,7 @@
 <header>
   <h1 id="h-title">WORKFLOW VISUALIZER <span class="dim" id="h-rack"></span></h1>
   <div class="sum" id="h-sum"></div>
-  <div class="conn" id="conn">…</div>
+  <div class="conn"><a id="flow-link" href="/flow" style="color:var(--claude)">⬡ 3D flow</a> · <span id="conn">…</span></div>
 </header>
 <section class="card orch" id="orch"></section>
 <section class="grid" id="grid"></section>
@@ -77,6 +77,7 @@
     const p = data.props, L = data.labels, s = p.session, m = p.main
     const agents = [...p.agents].sort((a,b) => a.runKey.localeCompare(b.runKey) || a.index - b.index || a.startedAt - b.startedAt)
     document.title = L.paneTitle
+    if (L.flowLink) $('flow-link').textContent = '⬡ ' + L.flowLink
     $('h-title').firstChild.textContent = L.paneTitle.toUpperCase() + ' '
     $('h-rack').textContent = `· ${L.rack} · ${agents.length} ${L.servers}` + (s.off > 0 ? ` · ${s.off} ${L.poweredOff}` : '')
     $('h-sum').innerHTML = (s.live > 0 ? `<span class="blink">●</span> ${s.live} ${esc(L.online)} · ` : '') + `${esc(L.sumAgents)} <b>${tok(s.agentsTokens)}</b> tok ≈ <b style="color:var(--ok)">${usd(s.agentsUsd)}</b>` + (s.unpriced > 0 ? ` <span class="dim">(+${s.unpriced})</span>` : '')
