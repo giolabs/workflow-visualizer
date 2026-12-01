@@ -125,6 +125,17 @@ export type Strings = {
   help3: string
   ranks: [string, string, string, string, string]
   leds: { work: string; think: string; write: string; idle: string; boot: string; done: string; fail: string }
+  flowTitle: string
+  flowOrchestration: string
+  flowLayers: Record<'ui' | 'api' | 'service' | 'domain' | 'data' | 'infra' | 'tests' | 'docs' | 'config' | 'other', string>
+  flowMore: (n: number) => string
+  flowFiles: string
+  flowLink: string
+  flowBack: string
+  flowLegend: string
+  flowEmpty: string
+  flowOffline: string
+  flowFit: string
 }
 
 const en: Strings = {
@@ -243,6 +254,17 @@ const en: Strings = {
   help3: '←→↑↓/hjkl pick a server (the orchestrator is first) · enter detail · click · ? this',
   ranks: ['Ant', 'Beaver', 'Wolf', 'Elephant', 'Whale'],
   leds: { work: 'WORK', think: 'THINK', write: 'WRITE', idle: 'IDLE', boot: 'BOOT', done: 'DONE', fail: 'FAIL' },
+  flowTitle: 'Workflow Visualizer · flow',
+  flowOrchestration: 'Orchestration',
+  flowLayers: { ui: 'UI', api: 'API / controllers', service: 'Services / use cases', domain: 'Domain / models', data: 'Data / repositories', infra: 'Infra / CI', tests: 'Tests', docs: 'Docs / specs', config: 'Config', other: 'Other' },
+  flowMore: n => `+${n} more`,
+  flowFiles: 'files',
+  flowLink: '3D flow',
+  flowBack: 'rack',
+  flowLegend: 'Bands are architecture layers; cubes are files each agent touched; agents stand on the layer they worked on last, wired to the orchestrator. Drag to pan, wheel to zoom.',
+  flowEmpty: 'No files touched yet: the diagram fills as agents read and edit code.',
+  flowOffline: 'The diagram library (isoflow via esm.sh) could not load: this page needs internet access the first time.',
+  flowFit: 'fit',
 }
 
 const es: Strings = {
@@ -351,6 +373,17 @@ const es: Strings = {
   help2: 'Sparkline = tokens por paso. $ = estimado a precio de lista por modelo (cache 1h); "sesión" sale de /cost.',
   help3: '←→↑↓/hjkl elegir server (el orquestador es el primero) · enter detalle · click · ? esto',
   ranks: ['Hormiga', 'Castor', 'Lobo', 'Elefante', 'Ballena'],
+  flowTitle: 'Workflow Visualizer · flujo',
+  flowOrchestration: 'Orquestación',
+  flowLayers: { ui: 'UI', api: 'API / controllers', service: 'Servicios / casos de uso', domain: 'Dominio / modelos', data: 'Datos / repositorios', infra: 'Infra / CI', tests: 'Tests', docs: 'Docs / specs', config: 'Config', other: 'Otros' },
+  flowMore: n => `+${n} más`,
+  flowFiles: 'archivos',
+  flowLink: 'flujo 3D',
+  flowBack: 'rack',
+  flowLegend: 'Las bandas son capas de arquitectura; los cubos, archivos que tocó cada agente; los agentes están parados en la capa que trabajaron último, cableados al orquestador. Arrastrá para mover, rueda para zoom.',
+  flowEmpty: 'Todavía no se tocó ningún archivo: el diagrama se llena a medida que los agentes leen y editan código.',
+  flowOffline: 'No cargó la librería del diagrama (isoflow vía esm.sh): esta página necesita internet la primera vez.',
+  flowFit: 'ajustar',
 }
 
 export const STRINGS: Record<Language, Strings> = { en, es }

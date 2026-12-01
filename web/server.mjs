@@ -7,6 +7,7 @@
 // Against DNS rebinding and other local processes: every request must name this server in its
 // Host (and Origin, when sent), and the state is read only with the token, handed to the browser
 // once in the URL the plugin opens (`/?t=<token>`) and kept as an HttpOnly SameSite=Strict cookie.
+// `/flow` is the same state drawn as an isometric diagram (flow.html, Isoflow from esm.sh).
 import http from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { randomBytes } from 'node:crypto'
@@ -70,9 +71,10 @@ const server = http.createServer(async (req, res) => {
       return
     }
     const canRead = cookieToken(req) === token || url.searchParams.get('t') === token
-    if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
+    const page = url.pathname === '/' || url.pathname === '/index.html' ? 'index.html' : url.pathname === '/flow' || url.pathname === '/flow.html' ? 'flow.html' : null
+    if (req.method === 'GET' && page) {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' })
-      res.end(await readFile(join(dir, 'index.html')))
+      res.end(await readFile(join(dir, page)))
 
       return
     }

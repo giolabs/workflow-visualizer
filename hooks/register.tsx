@@ -20,6 +20,7 @@ import { usdOf } from './pricing'
 import { faulted, freshSlot, slotKey } from './rack-slot'
 import { fitProps, slim } from './rack-props'
 import { fenced, renderRackText } from './rack-text'
+import { buildFlow } from './flow'
 import { openCommands, parseListening, webLink, webPayload } from './web'
 import { STATIC, drawRack } from './rack-client'
 import type { ClientAgent, ClientObjective, RackProps, SessionInfo } from './rack-client'
@@ -639,6 +640,14 @@ async function rackSnapshot($: SnapshotDollar, t: Strings, language: Language): 
   return { now, language, main, agents, session, tickets, objectives, branch: catalog?.branch ?? null }
 }
 
+/** The body the live pages read: the rack props plus the isometric flow built from the same state. */
+async function webBody($: SnapshotDollar, t: Strings, language: Language): Promise<string> {
+  const props = await rackSnapshot($, t, language)
+  const state = await read($, rack)
+
+  return webPayload(props, t, buildFlow(state, t))
+}
+
 /**
  * The live rack where it belongs: started when asked (/wv web), or by itself in `auto` mode in a
  * session nothing draws (no surface attached). Answers the line for the person, or '' when there is
@@ -649,7 +658,7 @@ async function ensureWeb($: WebDollar & SnapshotDollar, t: Strings, language: La
   if (!asked && (mode !== 'auto' || surfaces.length > 0)) return ''
   const started = await startWeb($)
   if (!started) return asked || webError ? t.webFailed(webError ?? 'timeout') : ''
-  await pushWeb($, webPayload(await rackSnapshot($, t, language), t))
+  await pushWeb($, await webBody($, t, language))
   void openBrowser($, webLink(started))
 
   return t.webLive(webLink(started))
@@ -707,7 +716,7 @@ export const register: Register = (on, options) => {
         const now = await $.clock.now()
         const live = state.agents.some(isLive) || state.main?.status === 'running' || state.agents.some(a => isCoolingDown(a, now))
         if (live) await update($, tick, n => n + 1)
-        if (web) await pushWeb($, webPayload(await rackSnapshot($, t, language), t))
+        if (web) await pushWeb($, await webBody($, t, language))
       })()
     })
 
