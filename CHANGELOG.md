@@ -17,6 +17,14 @@ Pre-releases (`-beta.N`, `-rc.N`) are for trying a version before it is declared
   for the rest. The rack page links to it. Isoflow's own `window.alert` on an invalid model is
   turned into a note on the page so a bad push never blocks the browser.
 
+### Security
+- Both live pages are served under a Content-Security-Policy. The flow page runs third-party code
+  (Isoflow, React) in the origin that reads the state, so its policy lets scripts load only from
+  the server and esm.sh, connect only to the server, and paint images only from the server or
+  `data:`/`blob:` URLs: a compromised CDN could not send the agents' tasks anywhere. Its script
+  moved to `web/flow.js` and its import map carries a per-request nonce; the rack page keeps its
+  own inline code and nothing from outside.
+
 ## [0.4.0-beta.12] - 2026-11-16
 
 ### Security
